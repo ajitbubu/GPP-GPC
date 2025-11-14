@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 4 Verification - GPC Detection and Enforcement</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin: 5px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #0066cc; font-weight: bold; }
+        .status-box {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin: 5px;
+            font-size: 0.85rem;
+        }
+        .status-enabled { background: #d4edda; color: #155724; }
+        .status-disabled { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 Task 4 Verification: GPC Detection and Enforcement</h1>
+        <p>Testing Global Privacy Control (GPC) detection, consent pre-configuration, notification UI, override mechanism, and banner integration</p>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4.1: GPC Detector Module</h2>
+        <p>Tests the GPC detector's ability to check browser support and detect GPC signals</p>
+        <button class="btn btn-primary" onclick="testGPCDetector()">Run Test</button>
+        <div id="test-4-1-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4.2: GPC Consent Pre-configuration</h2>
+        <p>Tests applying GPC defaults to consent state (analytics and marketing set to false)</p>
+        <button class="btn btn-primary" onclick="testGPCPreConfiguration()">Run Test</button>
+        <div id="test-4-2-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4.3: GPC Notification UI</h2>
+        <p>Tests the GPC notification banner display and dismissal</p>
+        <button class="btn btn-primary" onclick="testGPCNotification()">Show Notification</button>
+        <button class="btn btn-secondary" onclick="dismissGPCNotification()">Dismiss Notification</button>
+        <div id="test-4-3-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4.4: GPC Override Mechanism</h2>
+        <p>Tests user's ability to override GPC signal with explicit consent</p>
+        <button class="btn btn-primary" onclick="testGPCOverride()">Test Override</button>
+        <div id="test-4-4-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4.5: GPC Banner Integration</h2>
+        <p>Tests GPC integration with consent banner (pre-selection, UI updates)</p>
+        <button class="btn btn-primary" onclick="testBannerIntegration()">Test Banner Integration</button>
+        <div id="test-4-5-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Complete GPC Flow Test</h2>
+        <p>Tests the complete GPC flow from detection to consent application</p>
+        <button class="btn btn-primary" onclick="testCompleteGPCFlow()">Run Complete Flow</button>
+        <div id="complete-flow-result" class="result"></div>
+    </div>
+
+    <script src="test-gpc.js"></script>
+</body>
+</html>

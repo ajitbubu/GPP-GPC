@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 7 - Privacy Frameworks Tab Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        h1 { color: #0066cc; }
+        h2 { color: #333; margin-top: 0; }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Task 7 - Privacy Frameworks Tab Verification</h1>
+    
+    <div class="test-section">
+        <h2>Test Overview</h2>
+        <p>This test verifies that the Privacy Frameworks tab has been successfully implemented with all required sections and functionality.</p>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="openMainApp()">Open Main Application</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="test-results">
+            <p>Click "Run All Tests" to begin verification...</p>
+        </div>
+    </div>
+    
+    <script>
+        function runAllTests() {
+            const results = [];
+            
+            // Test 1: Check if Privacy Frameworks tab exists in navigation
+            results.push(testTabNavigation());
+            
+            // Test 2: Check if Privacy Frameworks tab content exists
+            results.push(testTabContent());
+            
+            // Test 3: Check GPP Status Display section
+            results.push(testGPPStatusSection());
+            
+            // Test 4: Check GPC Status and Control section
+            results.push(testGPCStatusSection());
+            
+            // Test 5: Check AdChoices Management section
+            results.push(testAdChoicesSection());
+            
+            // Test 6: Check Unified Consent Summary section
+            results.push(testUnifiedSummarySection());
+            
+            // Test 7: Check JavaScript functions exist
+            results.push(testJavaScriptFunctions());
+            
+            displayResults(results);
+        }
+        
+        function testTabNavigation() {
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = 'index.html';
+            document.body.appendChild(iframe);
+            
+            return new Promise((resolve) => {
+                iframe.onload = () => {
+                    const doc = iframe.contentDocument;
+                    const navButton = Array.from(doc.querySelectorAll('.nav-tab')).find(
+                        btn => btn.textContent.includes('Privacy Frameworks')
+                    );
+                    
+                    document.body.removeChild(iframe);
+                    
+                    if (navButton) {
+                        resolve({
+                            name: 'Tab Navigation Button',
+                            passed: true,
+                            message: 'Privacy Frameworks tab button found in navigation'
+                        });
+                    } else {
+                        resolve({
+                            name: 'Tab Navigation Button',
+                            passed: false,
+                            message: 'Privacy Frameworks tab button NOT found in navigation'
+                        });
+                    }
+                };
+            });
+        }
+        
+        function testTabContent() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasTabContent = html.includes('id="privacy-frameworks"');
+                    const hasFeatureSection = html.includes('Privacy Frameworks Management (Task 7)');
+                    
+                    return {
+                        name: 'Tab Content',
+                        passed: hasTabContent && hasFeatureSection,
+                        message: hasTabContent && hasFeatureSection 
+                            ? 'Privacy Frameworks tab content exists'
+                            : 'Privacy Frameworks tab content NOT found'
+                    };
+                });
+        }
+        
+        function testGPPStatusSection() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasGPPString = html.includes('id="pf-gpp-string-display"');
+                    const hasSections = html.includes('id="pf-applicable-sections"');
+                    const hasPurposes = html.includes('id="pf-decoded-purposes"');
+                    const hasCopyBtn = html.includes('copyGPPString()');
+                    const hasRegenBtn = html.includes('regenerateGPPString()');
+                    
+                    const allPresent = hasGPPString && hasSections && hasPurposes && hasCopyBtn && hasRegenBtn;
+                    
+                    return {
+                        name: 'GPP Status Display Section (7.2)',
+                        passed: allPresent,
+                        message: allPresent 
+                            ? 'All GPP status display elements present'
+                            : 'Some GPP status display elements missing'
+                    };
+                });
+        }
+        
+        function testGPCStatusSection() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasStatus = html.includes('id="pf-gpc-status"');
+                    const hasNotification = html.includes('id="pf-gpc-notification"');
+                    const hasImpact = html.includes('id="pf-gpc-impact"');
+                    const hasOverride = html.includes('overrideGPC()');
+                    const hasAppliedFlag = html.includes('id="pf-gpc-applied-flag"');
+                    
+                    const allPresent = hasStatus && hasNotification && hasImpact && hasOverride && hasAppliedFlag;
+                    
+                    return {
+                        name: 'GPC Status and Control Section (7.3)',
+                        passed: allPresent,
+                        message: allPresent 
+                            ? 'All GPC status and control elements present'
+                            : 'Some GPC status and control elements missing'
+                    };
+                });
+        }
+        
+        function testAdChoicesSection() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasStatus = html.includes('id="pf-adchoices-status"');
+                    const hasVendors = html.includes('id="pf-adchoices-vendors"');
+                    const hasManageBtn = html.includes('manageAdChoices()');
+                    const hasSyncStatus = html.includes('id="pf-adchoices-last-sync"');
+                    
+                    const allPresent = hasStatus && hasVendors && hasManageBtn && hasSyncStatus;
+                    
+                    return {
+                        name: 'AdChoices Management Section (7.4)',
+                        passed: allPresent,
+                        message: allPresent 
+                            ? 'All AdChoices management elements present'
+                            : 'Some AdChoices management elements missing'
+                    };
+                });
+        }
+        
+        function testUnifiedSummarySection() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const hasSummary = html.includes('Unified Consent Summary');
+                    const hasFrameworkStatus = html.includes('id="pf-summary-gpp"');
+                    const hasEffectiveConsent = html.includes('id="pf-effective-necessary"');
+                    const hasConflicts = html.includes('id="pf-conflicts-section"');
+                    const hasTenantSettings = html.includes('id="pf-tenant-name"');
+                    const hasRefreshBtn = html.includes('refreshUnifiedSummary()');
+                    const hasExportBtn = html.includes('exportConsentData()');
+                    
+                    const allPresent = hasSummary && hasFrameworkStatus && hasEffectiveConsent && 
+                                      hasConflicts && hasTenantSettings && hasRefreshBtn && hasExportBtn;
+                    
+                    return {
+                        name: 'Unified Consent Summary Section (7.5)',
+                        passed: allPresent,
+                        message: allPresent 
+                            ? 'All unified consent summary elements present'
+                            : 'Some unified consent summary elements missing'
+                    };
+                });
+        }
+        
+        function testJavaScriptFunctions() {
+            return fetch('index.html')
+                .then(response => response.text())
+                .then(html => {
+                    const functions = [
+                        'toggleGPPStringExpand',
+                        'copyGPPString',
+                        'regenerateGPPString',
+                        'viewGPPDetails',
+                        'updateGPPStatusDisplay',
+                        'refreshGPCStatus',
+                        'testGPCDetection',
+                        'overrideGPC',
+                        'updateGPCStatusDisplay',
+                        'syncAdChoices',
+                        'updateAdChoicesStatusDisplay',
+                        'refreshUnifiedSummary',
+                        'exportConsentData',
+                        'viewConsentHistory',
+                        'updateUnifiedSummaryDisplay',
+                        'updatePrivacyFrameworksDisplay',
+                        'initializePrivacyFrameworksTab'
+                    ];
+                    
+                    const missingFunctions = functions.filter(fn => !html.includes(`function ${fn}`));
+                    
+                    return {
+                        name: 'JavaScript Functions',
+                        passed: missingFunctions.length === 0,
+                        message: missingFunctions.length === 0 
+                            ? 'All required JavaScript functions implemented'
+                            : `Missing functions: ${missingFunctions.join(', ')}`
+                    };
+                });
+        }
+        
+        function displayResults(resultsPromises) {
+            const container = document.getElementById('test-results');
+            container.innerHTML = '<p>Running tests...</p>';
+            
+            Promise.all(resultsPromises).then(results => {
+                const passed = results.filter(r => r.passed).length;
+                const total = results.length;
+                
+                let html = `<h3>Test Summary: ${passed}/${total} tests passed</h3>`;
+                
+                results.forEach(result => {
+                    html += `
+                        <div class="test-result ${result.passed ? 'pass' : 'fail'}">
+                            <strong>${result.name}:</strong> ${result.passed ? '✓ PASS' : '✗ FAIL'}
+                            <br>${result.message}
+                        </div>
+                    `;
+                });
+                
+                if (passed === total) {
+                    html += `
+                        <div class="test-result pass" style="margin-top: 20px; font-size: 1.1rem;">
+                            <strong>🎉 All tests passed!</strong> Task 7 implementation is complete.
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+            });
+        }
+        
+        function openMainApp() {
+            window.open('index.html', '_blank');
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+</html>

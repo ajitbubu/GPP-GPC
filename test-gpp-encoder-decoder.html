@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPP Encoder/Decoder Test Suite</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #252526;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #4ec9b0;
+            border-bottom: 2px solid #4ec9b0;
+            padding-bottom: 10px;
+        }
+        .test-output {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid #3e3e42;
+            white-space: pre-wrap;
+            font-size: 14px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .pass {
+            color: #4ec9b0;
+        }
+        .fail {
+            color: #f48771;
+        }
+        .info {
+            color: #569cd6;
+        }
+        button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 GPP Encoder/Decoder Test Suite (Task 2)</h1>
+        <p>Comprehensive validation of GPP string encoding and decoding functionality</p>
+        
+        <div style="margin: 20px 0;">
+            <button onclick="runTests()">▶ Run All Tests</button>
+            <button onclick="clearOutput()">🗑 Clear Output</button>
+        </div>
+        
+        <div id="test-output" class="test-output">
+Click "Run All Tests" to begin validation...
+        </div>
+    </div>
+
+    <script>
+        // Include all GPP infrastructure code from index.html
+        
+        // GPP Section Type Definitions
+        const GPPSectionType = {
+            TCFEUV2: 2,
+            USPV1: 6,
+            USNAT: 7,
+            USCA: 8,
+            USVA: 9,
+            USCO: 10,
+            USUT: 11,
+            USCT: 12
+        };
+        
+        const GPPSectionNames = {
+            2: 'tcfeuv2',
+            6: 'uspv1',
+            7: 'usnat',
+            8: 'usca',
+            9: 'usva',
+            10: 'usco',
+            11: 'usut',
+            12: 'usct'
+        };
+        
+        // GPPData class
+        class GPPData {
+            constructor() {
+                this.gppVersion = '1.1';
+                this.gppString = '';
+                this.applicableSections = [];
+                this.parsedSections = {};
+                this.gpcEnabled = false;
+                this.gpcApplied = false;
+            }
+            
+            static fromConsentState(consentState, applicableSections = [2, 6]) {
+                const gppData = new GPPData();
+                gppData.applicableSections = applicableSections;
+                gppData.gpcEnabled = consentState.gpcEnabled || false;
+                gppData.gpcApplied = consentState.gpcApplied || false;
+                
+                applicableSections.forEach(sectionId => {
+                    const sectionName = GPPSectionNames[sectionId];
+                    if (sectionName) {
+                        gppData.parsedSections[sectionName] = 
+                            GPPData.createSectionData(sectionId, consentState);
+                    }
+                });
+                
+                return gppData;
+            }
+            
+            static createSectionData(sectionId, consentState) {
+                switch (sectionId) {
+                    case GPPSectionType.TCFEUV2:
+                        return {
+                            purposeConsents: consentState.analytics ? [1, 2, 3] : [1],
+                            vendorConsents: consentState.marketing ? [1, 5, 10, 20] : [],
+                            legitimateInterests: [],
+                            specialFeatures: [],
+                            publisherRestrictions: []
+                        };
+                    case GPPSectionType.USPV1:
+                    case GPPSectionType.USNAT:
+                        return {
+                            notice: 1,
+                            optOutSale: consentState.marketing ? 0 : 1,
+                            lspaOptOut: 0,
+                            mspaServiceProviderMode: 0,
+                            mspaOptOutOptionMode: 0
+                        };
+                    default:
+                        return {};
+                }
+            }
+            
+            toJSON() {
+                return {
+                    gppVersion: this.gppVersion,
+                    gppString: this.gppString,
+                    applicableSections: this.applicableSections,
+                    parsedSections: this.parsedSections,
+                    gpcEnabled: this.gpcEnabled,
+                    gpcApplied: this.gpcApplied
+                };
+            }
+        }
+        
+        // ConsentRecord class
+        class ConsentRecord {
+            constructor() {
+                this.consentId = this.generateUUID();
+                this.tenantId = '';
+                this.userId = '';
+                this.gppString = '';
+                this.gppVersion = '1.1';
+                this.applicableSections = [];
+                this.decodedSections = {};
+                this.gpcEnabled = false;
+                this.gpcApplied = false;
+                this.adChoicesOptOut = false;
+                this.consentChoices = {
+                    necessary: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                };
+                this.metadata = {
+                    userAgent: navigator.userAgent,
+                    ipAddress: '',
+                    country: '',
+                    region: '',
+                    timestamp: new Date().toISOString(),
+                    source: 'banner'
+                };
+                this.createdAt = new Date().toISOString();
+                this.updatedAt = new Date().toISOString();
+            }
+            
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+        }
+        
+        // Base64URL utilities
+        const Base64URL = {
+            encode: function(str) {
+                const base64 = btoa(str);
+                return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+            },
+            
+            decode: function(str) {
+                let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                return atob(base64);
+            },
+            
+            encodeBytes: function(data) {
+                const binary = Array.from(data).map(byte => String.fromCharCode(byte)).join('');
+                return this.encode(binary);
+            },
+            
+            decodeBytes: function(str) {
+                const binary = this.decode(str);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            }
+        };
+        
+        // TenantConfig class (simplified for testing)
+        class TenantConfig {
+            constructor(tenantId) {
+                this.tenantId = tenantId;
+                this.tenantName = '';
+                this.gppConfig = {
+                    regionMapping: {
+                        'EU': [2],
+                        'US-CA': [6, 8]
+                    }
+                };
+            }
+            
+            getApplicableSections(region) {
+                return this.gppConfig.regionMapping[region] || [2, 6];
+            }
+        }
+        
+        // TenantConfigManager class (simplified)
+        class TenantConfigManager {
+            constructor() {
+                this.configs = new Map();
+                const comcast = new TenantConfig('comcast');
+                comcast.tenantName = 'Comcast';
+                this.configs.set('comcast', comcast);
+            }
+            
+            getTenant(tenantId) {
+                return this.configs.get(tenantId) || null;
+            }
+        }
+        
+        const tenantConfigManager = new TenantConfigManager();
+    </script>
+    
+    <!-- Include encoder/decoder implementation from index.html -->
+    <script src="test-gpp-encoder-decoder-impl.js"></script>
+    
+    <!-- Include test script -->
+    <script src="test-gpp-encoder-decoder.js"></script>
+    
+    <script>
+        function runTests() {
+            const output = document.getElementById('test-output');
+            output.innerHTML = '';
+            
+            // Capture console.log
+            const originalLog = console.log;
+            console.log = function(...args) {
+                const message = args.join(' ');
+                output.innerHTML += message + '\n';
+                originalLog.apply(console, args);
+            };
+            
+            // Run tests by loading the test script
+            try {
+                // The test script will execute automatically when loaded
+                output.innerHTML = 'Running tests...\n\n';
+                setTimeout(() => {
+                    const script = document.createElement('script');
+                    script.src = 'test-gpp-encoder-decoder.js?t=' + Date.now();
+                    document.body.appendChild(script);
+                }, 100);
+            } catch (e) {
+                output.innerHTML += '\nERROR: ' + e.message;
+            }
+        }
+        
+        function clearOutput() {
+            document.getElementById('test-output').innerHTML = 'Output cleared. Click "Run All Tests" to begin validation...';
+        }
+    </script>
+</body>
+</html>

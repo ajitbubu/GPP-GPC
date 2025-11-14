@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPP Infrastructure Test</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .pass { color: #4ec9b0; }
+        .fail { color: #f48771; }
+        .header { color: #dcdcaa; font-weight: bold; }
+        pre { background: #252526; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>GPP Core Infrastructure Test Suite</h1>
+    <pre id="output"></pre>
+
+    <script>
+        // Redirect console.log to the page
+        const output = document.getElementById('output');
+        const originalLog = console.log;
+        console.log = function(...args) {
+            const text = args.join(' ');
+            const line = document.createElement('div');
+            
+            if (text.includes('PASS')) {
+                line.className = 'pass';
+            } else if (text.includes('FAIL') || text.includes('ERROR')) {
+                line.className = 'fail';
+            } else if (text.includes('✓') || text.includes('=')) {
+                line.className = 'header';
+            }
+            
+            line.textContent = text;
+            output.appendChild(line);
+            originalLog.apply(console, args);
+        };
+    </script>
+
+    <!-- Include GPP Infrastructure from index.html -->
+    <script>
+        // GPP Section Type Definitions
+        const GPPSectionType = {
+            TCFEUV2: 2,
+            USPV1: 6,
+            USNAT: 7,
+            USCA: 8,
+            USVA: 9,
+            USCO: 10,
+            USUT: 11,
+            USCT: 12
+        };
+        
+        const GPPSectionNames = {
+            2: 'tcfeuv2',
+            6: 'uspv1',
+            7: 'usnat',
+            8: 'usca',
+            9: 'usva',
+            10: 'usco',
+            11: 'usut',
+            12: 'usct'
+        };
+        
+        class GPPData {
+            constructor() {
+                this.gppVersion = '1.1';
+                this.gppString = '';
+                this.applicableSections = [];
+                this.parsedSections = {};
+                this.gpcEnabled = false;
+                this.gpcApplied = false;
+            }
+            
+            static fromConsentState(consentState, applicableSections = [2, 6]) {
+                const gppData = new GPPData();
+                gppData.applicableSections = applicableSections;
+                gppData.gpcEnabled = consentState.gpcEnabled || false;
+                gppData.gpcApplied = consentState.gpcApplied || false;
+                
+                applicableSections.forEach(sectionId => {
+                    const sectionName = GPPSectionNames[sectionId];
+                    if (sectionName) {
+                        gppData.parsedSections[sectionName] = 
+                            GPPData.createSectionData(sectionId, consentState);
+                    }
+                });
+                
+                return gppData;
+            }
+            
+            static createSectionData(sectionId, consentState) {
+                switch (sectionId) {
+                    case GPPSectionType.TCFEUV2:
+                        return {
+                            purposeConsents: consentState.analytics ? [1, 2, 3] : [1],
+                            vendorConsents: consentState.marketing ? [1, 5, 10, 20] : [],
+                            legitimateInterests: [],
+                            specialFeatures: [],
+                            publisherRestrictions: []
+                        };
+                    case GPPSectionType.USPV1:
+                    case GPPSectionType.USNAT:
+                        return {
+                            notice: 1,
+                            optOutSale: consentState.marketing ? 0 : 1,
+                            lspaOptOut: 0,
+                            mspaServiceProviderMode: 0,
+                            mspaOptOutOptionMode: 0
+                        };
+                    default:
+                        return {};
+                }
+            }
+            
+            toJSON() {
+                return {
+                    gppVersion: this.gppVersion,
+                    gppString: this.gppString,
+                    applicableSections: this.applicableSections,
+                    parsedSections: this.parsedSections,
+                    gpcEnabled: this.gpcEnabled,
+                    gpcApplied: this.gpcApplied
+                };
+            }
+        }
+        
+        class ConsentRecord {
+            constructor() {
+                this.consentId = this.generateUUID();
+                this.tenantId = '';
+                this.userId = '';
+                this.gppString = '';
+                this.gppVersion = '1.1';
+                this.applicableSections = [];
+                this.decodedSections = {};
+                this.gpcEnabled = false;
+                this.gpcApplied = false;
+                this.adChoicesOptOut = false;
+                this.consentChoices = {
+                    necessary: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                };
+                this.metadata = {
+                    userAgent: navigator.userAgent,
+                    ipAddress: '',
+                    country: '',
+                    region: '',
+                    timestamp: new Date().toISOString(),
+                    source: 'banner'
+                };
+                this.createdAt = new Date().toISOString();
+                this.updatedAt = new Date().toISOString();
+            }
+            
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+        }
+        
+        const Base64URL = {
+            encode: function(str) {
+                const base64 = btoa(str);
+                return base64
+                    .replace(/\+/g, '-')
+                    .replace(/\//g, '_')
+                    .replace(/=/g, '');
+            },
+            
+            decode: function(str) {
+                let base64 = str
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+                
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                
+                return atob(base64);
+            },
+            
+            encodeBytes: function(data) {
+                const binary = Array.from(data)
+                    .map(byte => String.fromCharCode(byte))
+                    .join('');
+                return this.encode(binary);
+            },
+            
+            decodeBytes: function(str) {
+                const binary = this.decode(str);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            }
+        };
+        
+        class TenantConfig {
+            constructor(tenantId) {
+                this.tenantId = tenantId;
+                this.tenantName = '';
+                this.domains = [];
+                this.gppConfig = {
+                    defaultSections: [2, 6, 7],
+                    regionMapping: {
+                        'EU': [2],
+                        'US-CA': [6, 8],
+                        'US-VA': [7, 9],
+                        'US-CO': [7, 10],
+                        'US-UT': [7, 11],
+                        'US-CT': [7, 12]
+                    },
+                    enabled: true
+                };
+                this.gpcPolicy = {
+                    enabled: true,
+                    enforcement: 'strict',
+                    showNotification: true,
+                    notificationMessage: 'Your browser\'s privacy preference (GPC) has been honored'
+                };
+                this.adChoicesConfig = {
+                    enabled: true,
+                    optOutUrl: 'https://optout.aboutads.info/?c=2&lang=EN',
+                    iconPosition: 'bottom-right',
+                    showWidget: true
+                };
+                this.partnerSync = {
+                    enabled: ['iab', 'googleAnalytics', 'daa'],
+                    syncDelay: 0
+                };
+                this.branding = {
+                    primaryColor: '#0066cc',
+                    logo: '',
+                    privacyPolicyUrl: ''
+                };
+                this.createdAt = new Date().toISOString();
+                this.updatedAt = new Date().toISOString();
+            }
+            
+            getApplicableSections(region) {
+                if (this.gppConfig.regionMapping[region]) {
+                    return this.gppConfig.regionMapping[region];
+                }
+                return this.gppConfig.defaultSections;
+            }
+            
+            isGPCEnabled() {
+                return this.gpcPolicy.enabled;
+            }
+            
+            isAdChoicesEnabled() {
+                return this.adChoicesConfig.enabled;
+            }
+            
+            validate() {
+                return !!(
+                    this.tenantId &&
+                    this.domains.length > 0 &&
+                    this.gppConfig.defaultSections.length > 0
+                );
+            }
+        }
+        
+        class TenantConfigManager {
+            constructor() {
+                this.configs = new Map();
+                this.domainMap = new Map();
+                this.initializeDefaultTenants();
+            }
+            
+            initializeDefaultTenants() {
+                const comcast = new TenantConfig('comcast');
+                comcast.tenantName = 'Comcast';
+                comcast.domains = ['comcast.com', '*.comcast.com'];
+                comcast.branding.primaryColor = '#0066cc';
+                comcast.branding.privacyPolicyUrl = 'https://comcast.com/privacy';
+                this.addTenant(comcast);
+                
+                const xfinity = new TenantConfig('xfinity');
+                xfinity.tenantName = 'Xfinity';
+                xfinity.domains = ['xfinity.com', '*.xfinity.com'];
+                xfinity.branding.primaryColor = '#7b2cbf';
+                xfinity.branding.privacyPolicyUrl = 'https://xfinity.com/privacy';
+                this.addTenant(xfinity);
+                
+                const datasafeguard = new TenantConfig('datasafeguard');
+                datasafeguard.tenantName = 'DataSafeguard';
+                datasafeguard.domains = ['datasafeguard.com', '*.datasafeguard.com'];
+                datasafeguard.gpcPolicy.enforcement = 'permissive';
+                datasafeguard.branding.primaryColor = '#28a745';
+                datasafeguard.branding.privacyPolicyUrl = 'https://datasafeguard.com/privacy';
+                this.addTenant(datasafeguard);
+            }
+            
+            addTenant(config) {
+                if (config.validate()) {
+                    this.configs.set(config.tenantId, config);
+                    config.domains.forEach(domain => {
+                        this.domainMap.set(domain, config.tenantId);
+                    });
+                }
+            }
+            
+            getTenant(tenantId) {
+                return this.configs.get(tenantId) || null;
+            }
+            
+            getTenantByDomain(domain) {
+                if (this.domainMap.has(domain)) {
+                    const tenantId = this.domainMap.get(domain);
+                    return this.getTenant(tenantId);
+                }
+                
+                for (const [mappedDomain, tenantId] of this.domainMap.entries()) {
+                    if (mappedDomain.startsWith('*.')) {
+                        const baseDomain = mappedDomain.substring(2);
+                        if (domain.endsWith(baseDomain)) {
+                            return this.getTenant(tenantId);
+                        }
+                    }
+                }
+                
+                return null;
+            }
+            
+            getCurrentTenant() {
+                const hostname = window.location.hostname;
+                return this.getTenantByDomain(hostname) || this.getTenant('comcast');
+            }
+        }
+        
+        const tenantConfigManager = new TenantConfigManager();
+    </script>
+
+    <!-- Run the test script -->
+    <script src="test-gpp-infrastructure.js"></script>
+</body>
+</html>

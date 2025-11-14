@@ -1,0 +1,28 @@
+UCM Flow Diagrams - SVG Conversion Summary
+==========================================
+
+Conversion Date: 2025-11-11
+Tool Used: Mermaid CLI (@mermaid-js/mermaid-cli)
+Source: flow-diagrams.md
+
+Files Generated:
+----------------
+✓ 01-user-consent-flow.svg (178 KB)
+✓ 02-gpc-detection-flow.svg (150 KB)
+✓ 03-adchoices-integration-flow.svg (134 KB)
+✓ 04-partner-sync-flow.svg (180 KB)
+✓ 05-gpp-generation-flow.svg (191 KB)
+✓ 06-error-handling-flow.svg (167 KB)
+✓ 07-multi-tenant-routing-flow.svg (155 KB)
+✓ 08-consent-lifecycle-flow.svg (163 KB)
+
+Total: 8 files, ~1.3 MB
+
+All SVG files are:
+- Fully scalable without quality loss
+- Transparent background
+- Browser-compatible
+- Print-ready
+- Import-ready for presentation tools
+
+View the README.md file in this directory for detailed information about each diagram.

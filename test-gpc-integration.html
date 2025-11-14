@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPC Integration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔒 GPC Integration Test</h1>
+    <p>This page tests GPC functionality by loading the main index.html in an iframe and checking GPC detection.</p>
+    
+    <div class="test-box">
+        <h2>Test 1: GPC Detection in Main App</h2>
+        <button onclick="testGPCInMainApp()">Run Test</button>
+        <div id="test1-result"></div>
+    </div>
+    
+    <div class="test-box">
+        <h2>Test 2: Mock GPC Signal</h2>
+        <p>Simulates a browser with GPC enabled</p>
+        <button onclick="mockGPCEnabled()">Enable Mock GPC</button>
+        <button onclick="mockGPCDisabled()">Disable Mock GPC</button>
+        <div id="test2-result"></div>
+    </div>
+    
+    <div class="test-box">
+        <h2>Test 3: Check Console Output</h2>
+        <p>Open browser console (F12) to see GPC detection logs</p>
+        <button onclick="checkConsole()">Log GPC Status</button>
+        <div id="test3-result"></div>
+    </div>
+
+    <script>
+        // Mock GPC for testing
+        let mockGPC = false;
+        
+        Object.defineProperty(navigator, 'globalPrivacyControl', {
+            get: function() { return mockGPC; },
+            configurable: true
+        });
+        
+        function testGPCInMainApp() {
+            const result = document.getElementById('test1-result');
+            result.innerHTML = '<p>Testing GPC detection...</p>';
+            
+            const gpcSupported = 'globalPrivacyControl' in navigator;
+            const gpcEnabled = navigator.globalPrivacyControl === true;
+            
+            result.innerHTML = `
+                <pre>
+GPC Support: ${gpcSupported ? '✓ Supported' : '✗ Not Supported'}
+GPC Status: ${gpcEnabled ? '✓ Enabled' : '✗ Disabled'}
+Browser API: navigator.globalPrivacyControl = ${navigator.globalPrivacyControl}
+                </pre>
+                <p class="${gpcSupported ? 'success' : 'error'}">
+                    ${gpcSupported ? 'GPC API is available' : 'GPC API not available in this browser'}
+                </p>
+            `;
+        }
+        
+        function mockGPCEnabled() {
+            mockGPC = true;
+            const result = document.getElementById('test2-result');
+            result.innerHTML = `
+                <p class="success">✓ Mock GPC Enabled</p>
+                <pre>navigator.globalPrivacyControl = ${navigator.globalPrivacyControl}</pre>
+                <p>Reload the page to see GPC notification and pre-configured consent.</p>
+            `;
+        }
+        
+        function mockGPCDisabled() {
+            mockGPC = false;
+            const result = document.getElementById('test2-result');
+            result.innerHTML = `
+                <p class="error">✗ Mock GPC Disabled</p>
+                <pre>navigator.globalPrivacyControl = ${navigator.globalPrivacyControl}</pre>
+            `;
+        }
+        
+        function checkConsole() {
+            const result = document.getElementById('test3-result');
+            
+            console.log('=== GPC Status Check ===');
+            console.log('GPC Supported:', 'globalPrivacyControl' in navigator);
+            console.log('GPC Enabled:', navigator.globalPrivacyControl);
+            console.log('GPC Value:', navigator.globalPrivacyControl);
+            
+            result.innerHTML = `
+                <p class="success">✓ Check browser console for GPC status</p>
+                <p>Look for "=== GPC Status Check ===" in the console</p>
+            `;
+        }
+        
+        // Auto-run test on load
+        window.addEventListener('DOMContentLoaded', function() {
+            testGPCInMainApp();
+        });
+    </script>
+</body>
+</html>

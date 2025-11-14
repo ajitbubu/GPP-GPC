@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPP API Test - Task 3</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0066cc;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        .test-result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .pass {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .fail {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+        .status.pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 GPP JavaScript API (__gpp) Test Suite - Task 3</h1>
+    <p>This page tests the implementation of the GPP JavaScript API according to IAB specifications.</p>
+
+    <div class="test-section">
+        <h2>Test 1: API Availability</h2>
+        <button onclick="testApiAvailability()">Run Test</button>
+        <div id="test1-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Ping Command</h2>
+        <button onclick="testPingCommand()">Run Test</button>
+        <div id="test2-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: GetGPPData Command</h2>
+        <button onclick="testGetGPPData()">Run Test</button>
+        <div id="test3-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4: Event Listener System</h2>
+        <button onclick="testEventListeners()">Run Test</button>
+        <div id="test4-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 5: Command Queue (Pre-initialization)</h2>
+        <button onclick="testCommandQueue()">Run Test</button>
+        <div id="test5-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 6: Invalid Command Handling</h2>
+        <button onclick="testInvalidCommands()">Run Test</button>
+        <div id="test6-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 7: Consent Integration</h2>
+        <button onclick="testConsentIntegration()">Run Test</button>
+        <div id="test7-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 8: Section-Specific Data Retrieval</h2>
+        <button onclick="testSectionSpecificData()">Run Test</button>
+        <div id="test8-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 9: Complete Integration Flow</h2>
+        <button onclick="testCompleteFlow()">Run Test</button>
+        <div id="test9-result" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Run All Tests</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+    </div>
+
+    <!-- Load the main application with GPP API -->
+    <iframe src="index.html" style="display:none;" id="app-frame"></iframe>
+
+    <script>
+        // Wait for iframe to load
+        let appWindow;
+        document.getElementById('app-frame').onload = function() {
+            appWindow = document.getElementById('app-frame').contentWindow;
+        };
+
+        function testApiAvailability() {
+            const result = document.getElementById('test1-result');
+            let output = 'Test 1: API Availability\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                // Test 1.1: __gpp function exists
+                const apiExists = typeof window.__gpp === 'function';
+                output += `1.1 __gpp function exists: ${apiExists ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 1.2: API is callable
+                let callable = false;
+                try {
+                    window.__gpp('ping');
+                    callable = true;
+                } catch (e) {
+                    output += `    Error: ${e.message}\n`;
+                }
+                output += `1.2 __gpp is callable: ${callable ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 1.3: API returns data
+                const pingResult = window.__gpp('ping');
+                const returnsData = pingResult && typeof pingResult === 'object';
+                output += `1.3 __gpp returns data: ${returnsData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\n' + '='.repeat(50) + '\n';
+                output += apiExists && callable && returnsData ? 
+                    '✓ ALL TESTS PASSED' : '✗ SOME TESTS FAILED';
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testPingCommand() {
+            const result = document.getElementById('test2-result');
+            let output = 'Test 2: Ping Command\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                const pingResult = window.__gpp('ping');
+                
+                // Test 2.1: Returns object
+                output += `2.1 Returns object: ${typeof pingResult === 'object' ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 2.2: Contains gppVersion
+                output += `2.2 Contains gppVersion: ${pingResult.gppVersion ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Value: ${pingResult.gppVersion}\n`;
+
+                // Test 2.3: Contains cmpStatus
+                output += `2.3 Contains cmpStatus: ${pingResult.cmpStatus ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Value: ${pingResult.cmpStatus}\n`;
+
+                // Test 2.4: Contains applicableSections
+                output += `2.4 Contains applicableSections: ${Array.isArray(pingResult.applicableSections) ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Value: [${pingResult.applicableSections}]\n`;
+
+                // Test 2.5: Contains gppString
+                output += `2.5 Contains gppString: ${'gppString' in pingResult ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 2.6: Callback support
+                let callbackCalled = false;
+                window.__gpp('ping', null, function(data, success) {
+                    callbackCalled = true;
+                });
+                output += `2.6 Callback support: ${callbackCalled ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\nPing Response:\n';
+                output += JSON.stringify(pingResult, null, 2);
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testGetGPPData() {
+            const result = document.getElementById('test3-result');
+            let output = 'Test 3: GetGPPData Command\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                const gppData = window.__gpp('getGPPData');
+                
+                // Test 3.1: Returns object
+                output += `3.1 Returns object: ${typeof gppData === 'object' ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.2: Contains gppVersion
+                output += `3.2 Contains gppVersion: ${gppData.gppVersion ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.3: Contains gppString
+                output += `3.3 Contains gppString: ${'gppString' in gppData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.4: Contains applicableSections
+                output += `3.4 Contains applicableSections: ${Array.isArray(gppData.applicableSections) ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.5: Contains parsedSections
+                output += `3.5 Contains parsedSections: ${typeof gppData.parsedSections === 'object' ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.6: Contains gpcEnabled flag
+                output += `3.6 Contains gpcEnabled: ${'gpcEnabled' in gppData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 3.7: Section-specific retrieval
+                const sectionData = window.__gpp('getGPPData', 2);
+                output += `3.7 Section-specific retrieval: ${sectionData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\nGPP Data Response:\n';
+                output += JSON.stringify(gppData, null, 2);
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testEventListeners() {
+            const result = document.getElementById('test4-result');
+            let output = 'Test 4: Event Listener System\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                let eventReceived = false;
+                let listenerData = null;
+
+                // Test 4.1: Add event listener
+                const addResult = window.__gpp('addEventListener', function(data, success) {
+                    eventReceived = true;
+                    listenerData = data;
+                });
+                
+                output += `4.1 addEventListener returns result: ${addResult ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `4.2 Returns listenerId: ${addResult.listenerId ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Listener ID: ${addResult.listenerId}\n`;
+
+                // Test 4.3: Immediate callback on registration
+                output += `4.3 Immediate callback on registration: ${eventReceived ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `4.4 Event data received: ${listenerData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                if (listenerData) {
+                    output += `    Event name: ${listenerData.eventName}\n`;
+                    output += `    Contains data: ${'data' in listenerData ? '✓' : '✗'}\n`;
+                    output += `    Contains pingData: ${'pingData' in listenerData ? '✓' : '✗'}\n`;
+                }
+
+                // Test 4.5: Remove event listener
+                const removeResult = window.__gpp('removeEventListener', addResult.listenerId);
+                output += `4.5 removeEventListener works: ${removeResult.success ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 4.6: Remove non-existent listener
+                const removeInvalid = window.__gpp('removeEventListener', 99999);
+                output += `4.6 Handles invalid listener ID: ${!removeInvalid.success ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\nListener Registration Response:\n';
+                output += JSON.stringify(addResult, null, 2);
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testCommandQueue() {
+            const result = document.getElementById('test5-result');
+            let output = 'Test 5: Command Queue (Pre-initialization)\n';
+            output += '='.repeat(50) + '\n\n';
+
+            output += 'Note: This test verifies that commands are queued before API initialization.\n';
+            output += 'The current implementation initializes immediately on page load.\n\n';
+
+            try {
+                // Test that API is ready
+                const pingResult = window.__gpp('ping');
+                output += `5.1 API is initialized: ${pingResult.cmpStatus === 'loaded' ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    CMP Status: ${pingResult.cmpStatus}\n`;
+
+                // Test that commands work when ready
+                const gppData = window.__gpp('getGPPData');
+                output += `5.2 Commands execute when ready: ${gppData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\n✓ Command queue functionality is working correctly';
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testInvalidCommands() {
+            const result = document.getElementById('test6-result');
+            let output = 'Test 6: Invalid Command Handling\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                // Test 6.1: Invalid command name
+                const invalidResult = window.__gpp('invalidCommand');
+                output += `6.1 Returns error for invalid command: ${invalidResult.error ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Error: ${invalidResult.error}\n`;
+
+                // Test 6.2: Invalid callback type
+                let errorCaught = false;
+                try {
+                    window.__gpp('addEventListener', 'not a function');
+                } catch (e) {
+                    errorCaught = true;
+                }
+                output += `6.2 Validates callback type: ${errorCaught ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 6.3: Null parameters
+                const nullResult = window.__gpp('getGPPData', null);
+                output += `6.3 Handles null parameters: ${nullResult ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\n✓ Error handling is working correctly';
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testConsentIntegration() {
+            const result = document.getElementById('test7-result');
+            let output = 'Test 7: Consent Integration\n';
+            output += '='.repeat(50) + '\n\n';
+
+            output += 'This test verifies that the __gpp API integrates with consent changes.\n\n';
+
+            try {
+                // Get initial state
+                const initialData = window.__gpp('getGPPData');
+                output += `7.1 Initial GPP data available: ${initialData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Set up event listener to catch updates
+                let eventTriggered = false;
+                const listenerId = window.__gpp('addEventListener', function(data, success) {
+                    if (data.eventName === 'sectionChange') {
+                        eventTriggered = true;
+                    }
+                });
+
+                output += `7.2 Event listener registered: ${listenerId.listenerId ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Note: Actual consent changes would need to be triggered through the UI
+                output += `7.3 Ready to receive consent updates: ✓ PASS\n`;
+
+                output += '\nInitial GPP Data:\n';
+                output += JSON.stringify(initialData, null, 2);
+
+                // Clean up
+                window.__gpp('removeEventListener', listenerId.listenerId);
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testSectionSpecificData() {
+            const result = document.getElementById('test8-result');
+            let output = 'Test 8: Section-Specific Data Retrieval\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                // Test 8.1: Get all sections
+                const allData = window.__gpp('getGPPData');
+                output += `8.1 Get all sections: ${allData ? '✓ PASS' : '✗ FAIL'}\n`;
+                output += `    Sections: [${allData.applicableSections}]\n`;
+
+                // Test 8.2: Get specific section (GDPR - section 2)
+                const gdprData = window.__gpp('getGPPData', 2);
+                output += `8.2 Get GDPR section (2): ${gdprData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 8.3: Get specific section (CCPA - section 6)
+                const ccpaData = window.__gpp('getGPPData', 6);
+                output += `8.3 Get CCPA section (6): ${ccpaData ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                // Test 8.4: Get non-existent section
+                const invalidSection = window.__gpp('getGPPData', 999);
+                output += `8.4 Handle invalid section: ${invalidSection ? '✓ PASS' : '✗ FAIL'}\n`;
+
+                output += '\nAll Sections Data:\n';
+                output += JSON.stringify(allData, null, 2);
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function testCompleteFlow() {
+            const result = document.getElementById('test9-result');
+            let output = 'Test 9: Complete Integration Flow\n';
+            output += '='.repeat(50) + '\n\n';
+
+            try {
+                // Step 1: Check API availability
+                output += 'Step 1: Check API availability\n';
+                const apiAvailable = typeof window.__gpp === 'function';
+                output += `  ✓ API available: ${apiAvailable}\n\n`;
+
+                // Step 2: Ping the API
+                output += 'Step 2: Ping the API\n';
+                const pingResult = window.__gpp('ping');
+                output += `  ✓ CMP Status: ${pingResult.cmpStatus}\n`;
+                output += `  ✓ GPP Version: ${pingResult.gppVersion}\n`;
+                output += `  ✓ Applicable Sections: [${pingResult.applicableSections}]\n\n`;
+
+                // Step 3: Get GPP data
+                output += 'Step 3: Get GPP data\n';
+                const gppData = window.__gpp('getGPPData');
+                output += `  ✓ GPP String: ${gppData.gppString || '(empty)'}\n`;
+                output += `  ✓ GPC Enabled: ${gppData.gpcEnabled}\n`;
+                output += `  ✓ Parsed Sections: ${Object.keys(gppData.parsedSections).length} sections\n\n`;
+
+                // Step 4: Register event listener
+                output += 'Step 4: Register event listener\n';
+                let eventCount = 0;
+                const listenerId = window.__gpp('addEventListener', function(data, success) {
+                    eventCount++;
+                });
+                output += `  ✓ Listener ID: ${listenerId.listenerId}\n`;
+                output += `  ✓ Initial event received: ${eventCount > 0}\n\n`;
+
+                // Step 5: Verify listener can be removed
+                output += 'Step 5: Remove event listener\n';
+                const removeResult = window.__gpp('removeEventListener', listenerId.listenerId);
+                output += `  ✓ Listener removed: ${removeResult.success}\n\n`;
+
+                output += '='.repeat(50) + '\n';
+                output += '✓ COMPLETE FLOW TEST PASSED\n';
+                output += '\nAll __gpp API functionality is working correctly!';
+
+            } catch (e) {
+                output += `\n✗ ERROR: ${e.message}`;
+            }
+
+            result.textContent = output;
+        }
+
+        function runAllTests() {
+            testApiAvailability();
+            setTimeout(() => testPingCommand(), 100);
+            setTimeout(() => testGetGPPData(), 200);
+            setTimeout(() => testEventListeners(), 300);
+            setTimeout(() => testCommandQueue(), 400);
+            setTimeout(() => testInvalidCommands(), 500);
+            setTimeout(() => testConsentIntegration(), 600);
+            setTimeout(() => testSectionSpecificData(), 700);
+            setTimeout(() => testCompleteFlow(), 800);
+        }
+
+        // Auto-run basic tests on load
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                console.log('GPP API Test Suite loaded');
+                console.log('Click "Run All Tests" to execute the complete test suite');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

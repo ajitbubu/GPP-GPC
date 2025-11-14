@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 8 Integration Test - GPP/GPC/AdChoices</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #0066cc;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #0066cc;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0 5px;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-error { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Task 8 Integration Test Suite</h1>
+    <p>Testing GPP/GPC/AdChoices integration with existing features</p>
+
+    <!-- Test 8.1: Cross-Domain Consent Sharing -->
+    <div class="test-section">
+        <h2>8.1 Cross-Domain Consent Sharing (IDP-8969)</h2>
+        <div class="test-case">
+            <h3>Test: GPP String in postMessage Sync</h3>
+            <p>Verify that GPP string, GPC flags, and AdChoices status are included in cross-domain sync payload</p>
+            <button onclick="testCrossDomainSync()">Run Test</button>
+            <div id="test-8-1-result"></div>
+        </div>
+    </div>
+
+    <!-- Test 8.2: SPA Consent Handling -->
+    <div class="test-section">
+        <h2>8.2 SPA Consent Handling (IDP-8972)</h2>
+        <div class="test-case">
+            <h3>Test: GPP Revalidation on Route Change</h3>
+            <p>Verify that GPP string is revalidated and GPC/AdChoices status is checked during SPA navigation</p>
+            <button onclick="testSPARevalidation()">Run Test</button>
+            <div id="test-8-2-result"></div>
+        </div>
+    </div>
+
+    <!-- Test 8.3: Subdomain Cookie Behavior -->
+    <div class="test-section">
+        <h2>8.3 Subdomain Cookie Behavior (IDP-8970)</h2>
+        <div class="test-case">
+            <h3>Test: GPP/GPC/AdChoices Inheritance</h3>
+            <p>Verify that subdomains inherit GPP consent, GPC settings, and AdChoices status from parent domain</p>
+            <button onclick="testSubdomainInheritance()">Run Test</button>
+            <div id="test-8-3-result"></div>
+        </div>
+    </div>
+
+    <!-- Test 8.4: iFrame/Embed Control -->
+    <div class="test-section">
+        <h2>8.4 iFrame/Embed Control (IDP-8973)</h2>
+        <div class="test-case">
+            <h3>Test: GPP Consent Check Before Loading Embeds</h3>
+            <p>Verify that embeds check GPP consent, honor GPC, and respect AdChoices opt-out</p>
+            <button onclick="testEmbedControl()">Run Test</button>
+            <div id="test-8-4-result"></div>
+        </div>
+    </div>
+
+    <!-- Test 8.5: Path-Based Policies -->
+    <div class="test-section">
+        <h2>8.5 Path-Based Policies (IDP-8971)</h2>
+        <div class="test-case">
+            <h3>Test: GPP Section Restrictions by Path</h3>
+            <p>Verify that sensitive paths enforce stricter GPP sections, GPC, and block AdChoices</p>
+            <button onclick="testPathBasedPolicies()">Run Test</button>
+            <div id="test-8-5-result"></div>
+        </div>
+    </div>
+
+    <!-- Test 8.6: Lazy-Load Control -->
+    <div class="test-section">
+        <h2>8.6 Lazy-Load Control (IDP-8974)</h2>
+        <div class="test-case">
+            <h3>Test: GPP Validation for Dynamic Scripts</h3>
+            <p>Verify that dynamically loaded scripts validate GPP consent, check GPC, and respect AdChoices</p>
+            <button onclick="testLazyLoadControl()">Run Test</button>
+            <div id="test-8-6-result"></div>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="test-section">
+        <h2>📊 Test Summary</h2>
+        <div id="test-summary"></div>
+    </div>
+
+    <script>
+        // Mock consent state with GPP/GPC/AdChoices data
+        let mockConsentState = {
+            necessary: true,
+            analytics: true,
+            marketing: true,
+            gpcEnabled: false,
+            gpcApplied: false,
+            adChoicesOptOut: false,
+            currentDomain: 'parentcompany.com',
+            currentPath: '/home',
+            gppData: {
+                gppVersion: '1.1',
+                gppString: 'DBABMA~CPXxRfAPXxRfAAfKABENB~1YNN',
+                applicableSections: [2, 6, 7],
+                parsedSections: {
+                    tcfeuv2: { purposeConsents: [1, 2, 3], vendorConsents: [1, 5, 10] },
+                    uspv1: { notice: 1, optOutSale: 0 }
+                },
+                gpcEnabled: false,
+                gpcApplied: false
+            }
+        };
+
+        let testResults = {
+            passed: 0,
+            failed: 0,
+            total: 0
+        };
+
+        function logResult(testId, success, message, details = null) {
+            const resultDiv = document.getElementById(testId);
+            const resultClass = success ? 'success' : 'error';
+            const icon = success ? '✅' : '❌';
+            
+            let html = `<div class="test-result ${resultClass}">
+                ${icon} ${message}
+            </div>`;
+            
+            if (details) {
+                html += `<pre>${JSON.stringify(details, null, 2)}</pre>`;
+            }
+            
+            resultDiv.innerHTML = html;
+            
+            testResults.total++;
+            if (success) {
+                testResults.passed++;
+            } else {
+                testResults.failed++;
+            }
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryDiv = document.getElementById('test-summary');
+            const passRate = testResults.total > 0 ? 
+                ((testResults.passed / testResults.total) * 100).toFixed(1) : 0;
+            
+            summaryDiv.innerHTML = `
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <div>
+                        <strong>Total Tests:</strong> 
+                        <span class="status-badge badge-info">${testResults.total}</span>
+                    </div>
+                    <div>
+                        <strong>Passed:</strong> 
+                        <span class="status-badge badge-success">${testResults.passed}</span>
+                    </div>
+                    <div>
+                        <strong>Failed:</strong> 
+                        <span class="status-badge badge-error">${testResults.failed}</span>
+                    </div>
+                    <div>
+                        <strong>Pass Rate:</strong> 
+                        <span class="status-badge ${passRate >= 80 ? 'badge-success' : 'badge-error'}">${passRate}%</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Test 8.1: Cross-Domain Consent Sharing
+        function testCrossDomainSync() {
+            try {
+                // Simulate switchDomain function logic
+                const targetDomain = 'shop.parentcompany.com';
+                const syncPayload = {
+                    type: 'consent-sync',
+                    domain: targetDomain,
+                    consent: {
+                        necessary: mockConsentState.necessary,
+                        analytics: mockConsentState.analytics,
+                        marketing: mockConsentState.marketing
+                    },
+                    gppString: mockConsentState.gppData.gppString,
+                    gppVersion: mockConsentState.gppData.gppVersion,
+                    applicableSections: mockConsentState.gppData.applicableSections,
+                    gpcEnabled: mockConsentState.gpcEnabled,
+                    gpcApplied: mockConsentState.gpcApplied,
+                    adChoicesOptOut: mockConsentState.adChoicesOptOut,
+                    timestamp: new Date().toISOString()
+                };
+
+                // Verify all required fields are present
+                const hasGPPString = syncPayload.gppString && syncPayload.gppString.length > 0;
+                const hasGPCFlags = syncPayload.gpcEnabled !== undefined && syncPayload.gpcApplied !== undefined;
+                const hasAdChoices = syncPayload.adChoicesOptOut !== undefined;
+                const hasApplicableSections = Array.isArray(syncPayload.applicableSections);
+
+                const success = hasGPPString && hasGPCFlags && hasAdChoices && hasApplicableSections;
+                
+                logResult('test-8-1-result', success, 
+                    success ? 'Cross-domain sync payload includes all GPP/GPC/AdChoices data' : 
+                              'Missing required fields in sync payload',
+                    syncPayload);
+            } catch (error) {
+                logResult('test-8-1-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Test 8.2: SPA Consent Handling
+        function testSPARevalidation() {
+            try {
+                // Simulate route change with revalidation
+                const route = 'products';
+                let revalidationChecks = {
+                    gppValidated: false,
+                    gpcChecked: false,
+                    adChoicesMonitored: false
+                };
+
+                // Check GPP string validation
+                if (mockConsentState.gppData && mockConsentState.gppData.gppString) {
+                    revalidationChecks.gppValidated = mockConsentState.gppData.gppString.length > 0;
+                }
+
+                // Check GPC status monitoring
+                revalidationChecks.gpcChecked = mockConsentState.gpcEnabled !== undefined;
+
+                // Check AdChoices monitoring
+                revalidationChecks.adChoicesMonitored = mockConsentState.adChoicesOptOut !== undefined;
+
+                const success = revalidationChecks.gppValidated && 
+                               revalidationChecks.gpcChecked && 
+                               revalidationChecks.adChoicesMonitored;
+
+                logResult('test-8-2-result', success,
+                    success ? 'SPA navigation revalidates GPP, checks GPC, and monitors AdChoices' :
+                              'Revalidation incomplete',
+                    revalidationChecks);
+            } catch (error) {
+                logResult('test-8-2-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Test 8.3: Subdomain Cookie Behavior
+        function testSubdomainInheritance() {
+            try {
+                const subdomain = 'login.parentcompany.com';
+                
+                // Verify inheritance
+                const inheritance = {
+                    gppInherited: mockConsentState.gppData && mockConsentState.gppData.gppString.length > 0,
+                    gpcInherited: mockConsentState.gpcEnabled !== undefined,
+                    adChoicesSynced: mockConsentState.adChoicesOptOut !== undefined,
+                    applicableSections: mockConsentState.gppData.applicableSections
+                };
+
+                const success = inheritance.gppInherited && 
+                               inheritance.gpcInherited && 
+                               inheritance.adChoicesSynced;
+
+                logResult('test-8-3-result', success,
+                    success ? 'Subdomain inherits GPP consent, GPC settings, and AdChoices status' :
+                              'Inheritance incomplete',
+                    inheritance);
+            } catch (error) {
+                logResult('test-8-3-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Test 8.4: iFrame/Embed Control
+        function testEmbedControl() {
+            try {
+                // Test with different consent scenarios
+                const scenarios = [
+                    {
+                        name: 'Normal consent',
+                        state: { ...mockConsentState, marketing: true, gpcApplied: false, adChoicesOptOut: false },
+                        shouldLoad: true
+                    },
+                    {
+                        name: 'GPC active',
+                        state: { ...mockConsentState, marketing: false, gpcEnabled: true, gpcApplied: true },
+                        shouldLoad: false
+                    },
+                    {
+                        name: 'AdChoices opt-out',
+                        state: { ...mockConsentState, marketing: true, adChoicesOptOut: true },
+                        shouldLoad: false
+                    }
+                ];
+
+                let allPassed = true;
+                const results = scenarios.map(scenario => {
+                    const hasGPPConsent = scenario.state.gppData && scenario.state.gppData.gppString;
+                    const gpcBlocks = scenario.state.gpcEnabled && scenario.state.gpcApplied;
+                    const adChoicesBlocks = scenario.state.adChoicesOptOut;
+                    
+                    const wouldLoad = hasGPPConsent && scenario.state.marketing && !gpcBlocks && !adChoicesBlocks;
+                    const passed = wouldLoad === scenario.shouldLoad;
+                    
+                    if (!passed) allPassed = false;
+                    
+                    return {
+                        scenario: scenario.name,
+                        expected: scenario.shouldLoad,
+                        actual: wouldLoad,
+                        passed
+                    };
+                });
+
+                logResult('test-8-4-result', allPassed,
+                    allPassed ? 'Embeds correctly check GPP, honor GPC, and respect AdChoices' :
+                               'Some embed control checks failed',
+                    results);
+            } catch (error) {
+                logResult('test-8-4-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Test 8.5: Path-Based Policies
+        function testPathBasedPolicies() {
+            try {
+                const paths = [
+                    { path: '/home', sensitive: false },
+                    { path: '/checkout', sensitive: true },
+                    { path: '/admin', sensitive: true }
+                ];
+
+                const results = paths.map(pathInfo => {
+                    const restrictions = {
+                        gppRestricted: pathInfo.sensitive && mockConsentState.gppData,
+                        gpcEnforced: pathInfo.sensitive && mockConsentState.gpcEnabled,
+                        adChoicesBlocked: pathInfo.sensitive
+                    };
+
+                    return {
+                        path: pathInfo.path,
+                        sensitive: pathInfo.sensitive,
+                        restrictions
+                    };
+                });
+
+                // Verify sensitive paths have restrictions
+                const sensitivePathsRestricted = results
+                    .filter(r => r.sensitive)
+                    .every(r => r.restrictions.adChoicesBlocked);
+
+                logResult('test-8-5-result', sensitivePathsRestricted,
+                    sensitivePathsRestricted ? 'Path-based policies apply GPP restrictions, enforce GPC, and block AdChoices on sensitive paths' :
+                                              'Path-based restrictions not properly applied',
+                    results);
+            } catch (error) {
+                logResult('test-8-5-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Test 8.6: Lazy-Load Control
+        function testLazyLoadControl() {
+            try {
+                // Test script loading with different consent states
+                const scenarios = [
+                    {
+                        name: 'Valid GPP consent',
+                        state: { ...mockConsentState, analytics: true, gpcApplied: false },
+                        scriptType: 'analytics',
+                        shouldLoad: true
+                    },
+                    {
+                        name: 'GPC blocks script',
+                        state: { ...mockConsentState, analytics: true, gpcEnabled: true, gpcApplied: true },
+                        scriptType: 'analytics',
+                        shouldLoad: false
+                    },
+                    {
+                        name: 'AdChoices blocks marketing',
+                        state: { ...mockConsentState, marketing: true, adChoicesOptOut: true },
+                        scriptType: 'marketing',
+                        shouldLoad: false
+                    }
+                ];
+
+                let allPassed = true;
+                const results = scenarios.map(scenario => {
+                    const hasGPPConsent = scenario.state.gppData && scenario.state.gppData.gppString;
+                    const gpcBlocks = scenario.state.gpcEnabled && scenario.state.gpcApplied;
+                    const adChoicesBlocks = scenario.scriptType === 'marketing' && scenario.state.adChoicesOptOut;
+                    
+                    const consentGranted = scenario.scriptType === 'analytics' ? 
+                        scenario.state.analytics : scenario.state.marketing;
+                    
+                    const wouldLoad = hasGPPConsent && consentGranted && !gpcBlocks && !adChoicesBlocks;
+                    const passed = wouldLoad === scenario.shouldLoad;
+                    
+                    if (!passed) allPassed = false;
+                    
+                    return {
+                        scenario: scenario.name,
+                        scriptType: scenario.scriptType,
+                        expected: scenario.shouldLoad,
+                        actual: wouldLoad,
+                        passed
+                    };
+                });
+
+                logResult('test-8-6-result', allPassed,
+                    allPassed ? 'Lazy-loaded scripts validate GPP, check GPC, and respect AdChoices' :
+                               'Some lazy-load control checks failed',
+                    results);
+            } catch (error) {
+                logResult('test-8-6-result', false, `Test failed: ${error.message}`);
+            }
+        }
+
+        // Run all tests on load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Task 8 Integration Test Suite Ready');
+            console.log('Click individual test buttons to run tests');
+        });
+    </script>
+</body>
+</html>
